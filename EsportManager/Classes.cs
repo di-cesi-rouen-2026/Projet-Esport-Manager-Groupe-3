@@ -32,6 +32,12 @@ public class Mage
         equipe.Add(this);
     }
 
+    public void Soignement(Mage Mage2)
+    {
+        int soignement = Math.Max(0, 10);
+        Mage2.Pv = Math.Max(0, Mage2.Pv + soignement);
+    }
+
 }
 
 

@@ -183,13 +183,6 @@ Console.WriteLine("1.oui ========= 2.non ");
 string choixcombatt = Console.ReadLine();
 int.TryParse(choixcombatt, out int choixcombat);
 
-
-//FONCTION SORT POUR DECIDER QUEL MAGE VA APPLIQUER SON ROLE PAR TOUR
-Random hasard = new Random();
-
-int indice = hasard.Next(equipe2.Count);
-Mage cible = equipe2[indice];
-
 //Console.WriteLine($"Le sort cible {cible.Nom} !");
 //equipe1[0].Degats(cible);
 
@@ -218,38 +211,129 @@ if (choixcombat==1)
     while (Equipe.EncoreEnVie(equipe1) && Equipe.EncoreEnVie(equipe2))
     {
         i++;
+                            //FONCTION SORT POUR DECIDER QUEL MAGE VA APPLIQUER SON ROLE PAR TOUR DANS LEQUIPE 1
+        Random hasard = new Random();
+        int indice = hasard.Next(equipe1.Count);
+        
+                            //FONCTION SORT POUR DECIDER QUEL MAGE VA APPLIQUER SON ROLE PAR TOUR DANS LEQUIPE 2
+        Random hasard2 = new Random();
+        int indice2 = hasard2.Next(equipe1.Count);
+                                                        //fin du Random//
         Console.WriteLine($"========================== TOUR {i} =========================");
-        
-        //ATTAQUE DE LEQUIPE 1 VERS LEQUIPE 2//
-        if(equipe2[1].Pv > 0){
-            equipe1[0].Degats(equipe2[1]);
-            Console.WriteLine($"{equipe2[1].Nom} a maintenant {equipe2[1].Pv} PV.");
+        if (indice==0 && equipe1[0].Pv>0){
+                                    //ATTAQUE DE LEQUIPE 1 VERS LEQUIPE 2//
+            Console.WriteLine($"C'est votre attaquant qui jouera son effet");
+
+            if (equipe2[1].Pv > 0)
+            {
+                equipe1[0].Degats(equipe2[1]);
+                Console.WriteLine($"{equipe2[1].Nom} a maintenant {equipe2[1].Pv} PV.");
+            }
+            else if (equipe2[0].Pv > 0)
+            {
+                Console.WriteLine($"VOUS AVEZ VAINCU LE DEFENSEUR!! ");
+                equipe1[0].Degats(equipe2[0]);
+                Console.WriteLine($"{equipe2[0].Nom} a maintenant {equipe2[0].Pv} PV.");
+            }
+            else
+            {
+                Console.WriteLine($"VOUS AVEZ VAINCU LE SOIGNANT!! ");
+                equipe1[0].Degats(equipe2[2]);
+                Console.WriteLine($"{equipe2[2].Nom} a maintenant {equipe2[2].Pv} PV.");
+            }
+
+            
         }
-        else if(equipe2[0].Pv > 0){
-            Console.WriteLine($"VOUS AVEZ VAINCU LE DEFENSEUR!! ");
-            equipe1[0].Degats(equipe2[0]);
-            Console.WriteLine($"{equipe2[0].Nom} a maintenant {equipe2[0].Pv} PV.");
+        else if (indice == 2 && equipe1[2].Pv > 0)
+        {
+            Console.WriteLine($"C'est votre soignant qui jouera son effet");
+            if (equipe1[1].Pv > 0 && equipe1[1].Pv < equipe1[1].PvMax)
+            {
+                equipe1[2].Soignement(equipe1[1]);
+                Console.WriteLine($" + 10 PV ");
+                Console.WriteLine($"{equipe1[1].Nom} a maintenant {equipe1[1].Pv} PV.");
+            }
+            else if (equipe1[0].Pv > 0 && equipe1[0].Pv < equipe1[0].PvMax)
+            {
+                equipe1[2].Soignement(equipe1[0]);
+                Console.WriteLine($" + 10 PV ");
+                Console.WriteLine($"{equipe1[0].Nom} a maintenant {equipe1[0].Pv} PV.");
+            }
+            else
+            {
+                equipe1[2].Degats(equipe2[2]);
+                Console.WriteLine($"{equipe2[2].Nom} a maintenant {equipe2[2].Pv} PV.");
+            }
         }
-        else{
-            Console.WriteLine($"VOUS AVEZ VAINCU LE SOIGNANT!! ");
-            equipe1[0].Degats(equipe2[2]);
-            Console.WriteLine($"{equipe2[2].Nom} a maintenant {equipe2[2].Pv} PV.");
+        else
+        {
+            Mage cibleDuSort = equipe2[1]; // Défenseur adverse
+
+            if (cibleDuSort.Pv <= 0)
+            {
+                cibleDuSort = equipe2[0]; // Attaquant adverse
+            }
+
+            if (cibleDuSort.Pv <= 0)
+            {
+                cibleDuSort = equipe2[2]; // Soignant adverse
+            }
+
+            equipe1[2].Degats(cibleDuSort);
+            Console.WriteLine($"{cibleDuSort.Nom} a maintenant {cibleDuSort.Pv} PV.");
         }
-        
+
         //ATTAQUE DE LEQUIPE 2 VERS LEQUIPE 1//
-        if(equipe1[1].Pv > 0){
-            equipe2[0].Degats(equipe1[1]);
-            Console.WriteLine($"{equipe1[1].Nom} a maintenant {equipe1[1].Pv} PV.");
+        
+        if (!Equipe.EncoreEnVie(equipe2))
+        {
+            break;
         }
-        else if(equipe2[0].Pv > 0){
-            Console.WriteLine($"VOUS AVEZ VAINCU LE DEFENSEUR!! ");
-            equipe2[0].Degats(equipe1[0]);
-            Console.WriteLine($"{equipe1[0].Nom} a maintenant {equipe1[0].Pv} PV.");
+
+        Mage mageAdverse = equipe2[indice2];
+
+        // Priorité : défenseur, puis attaquant, puis soignant.
+        Mage cibleAdverse = equipe1[1];
+
+        if (cibleAdverse.Pv <= 0)
+        {
+            cibleAdverse = equipe1[0];
         }
-        else{
-            Console.WriteLine($"VOUS AVEZ VAINCU LE SOIGNANT!! ");
-            equipe2[0].Degats(equipe1[2]);
-            Console.WriteLine($"{equipe1[2].Nom} a maintenant {equipe1[2].Pv} PV.");
+
+        if (cibleAdverse.Pv <= 0)
+        {
+            cibleAdverse = equipe1[2];
+        }
+
+        if (indice2 == 0 && mageAdverse.Pv > 0)
+        {
+            Console.WriteLine("L'attaquant adverse joue !");
+            mageAdverse.Degats(cibleAdverse);
+            Console.WriteLine($"{cibleAdverse.Nom} a maintenant {cibleAdverse.Pv} PV.");
+        }
+        else if (indice2 == 2 && mageAdverse.Pv > 0)
+        {
+            Console.WriteLine("Le soignant adverse joue !");
+
+            if (equipe2[1].Pv > 0 && equipe2[1].Pv < equipe2[1].PvMax)
+            {
+                mageAdverse.Soignement(equipe2[1]);
+                Console.WriteLine($"{equipe2[1].Nom} (équipe adverse) a maintenant {equipe2[1].Pv} PV.");
+            }
+            else if (equipe2[0].Pv > 0 && equipe2[0].Pv < equipe2[0].PvMax)
+            {
+                mageAdverse.Soignement(equipe2[0]);
+                Console.WriteLine($"{equipe2[0].Nom} (équipe adverse) a maintenant {equipe2[0].Pv} PV.");
+            }
+            else
+            {
+                mageAdverse.Degats(cibleAdverse);
+                Console.WriteLine($"{cibleAdverse.Nom} a maintenant {cibleAdverse.Pv} PV.");
+            }
+        }
+        else
+        {
+            Console.WriteLine("L'équipe adverse passe son tour.");
         }
 
     }
