@@ -292,4 +292,22 @@ public static class bdd
         int rowsAffected = commandInsert.ExecuteNonQuery();
         Console.WriteLine($"Ligne ajoutée ! {rowsAffected} ligne(s) modifiée(s).");
     }
+    
+    public static List<int> GetIdLinked(int strangerKey, string table, string strangerTable, string strangerKeyName)
+    {
+        string Query = $"SELECT {table}.Id FROM {table} INNER JOIN {strangerTable} ON {table}.{strangerKeyName} = {strangerTable}.Id WHERE {table}.{strangerKeyName} = $strangerKey";
+        var command = new SqliteCommand(Query, _connexion);
+
+        command.Parameters.AddWithValue("$strangerKey", strangerKey);
+
+        var reader = command.ExecuteReader();
+
+        List<int> data = new List<int>();
+
+        while (reader.Read())
+        {
+            data.Add(Int32.Parse(reader["Id"].ToString()));
+        }
+        return data;
+    }
 }
